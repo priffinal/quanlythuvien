@@ -1,0 +1,22 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# Kết quả build .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.pubxml
+
+# File tạm
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+
+# Cài đặt cá nhân của Claude Code
+.claude/settings.local.json
