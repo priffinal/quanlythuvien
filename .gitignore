@@ -20,3 +20,6 @@ Desktop.ini
 
 # Cài đặt cá nhân của Claude Code
 .claude/settings.local.json
+
+# Hướng dẫn cho Claude Code, chỉ dùng ở máy
+CLAUDE.md
