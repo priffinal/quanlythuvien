@@ -32,6 +32,15 @@ public class ManHinh : UserControl
         Load += (s, e) => BeginInvoke(new Action(() => ODauTien?.Focus()));
     }
 
+    // Gọi khi quay lại màn hình đã mở: giữ nội dung đã nhập, đọc lại dữ liệu có thể đã đổi ở màn khác
+    public void HienLai()
+    {
+        ODauTien?.Focus();
+        NapLai();
+    }
+
+    protected virtual void NapLai() { }
+
     // Thành công: nhãn xanh tự ẩn sau 4 giây
     protected void ThanhCong(string s)
     {

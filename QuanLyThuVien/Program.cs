@@ -24,9 +24,15 @@ namespace QuanLyThuVien
                 return;
             }
             KiemTraTinhTien();
-            using (var dn = new FrmDangNhap())
-                if (dn.ShowDialog() != DialogResult.OK) return;
-            Application.Run(new FrmMain());
+            // Đăng xuất thì quay lại màn hình đăng nhập; đóng cửa sổ chính thì thoát
+            while (true)
+            {
+                using (var dn = new FrmDangNhap())
+                    if (dn.ShowDialog() != DialogResult.OK) return;
+                using var chinh = new FrmMain();
+                Application.Run(chinh);
+                if (!chinh.DangXuat) return;
+            }
         }
 
         // Tự kiểm tra phép tính tiền bằng số mẫu đã chốt; chỉ chạy ở bản Debug.

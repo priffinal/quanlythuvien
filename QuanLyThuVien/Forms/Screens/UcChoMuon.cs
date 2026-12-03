@@ -10,8 +10,8 @@ namespace QuanLyThuVien.Forms.Screens;
 public class UcChoMuon : ManHinh
 {
     readonly TextBox txtSoThe = Theme.O(240), txtMaDKCB = Theme.O(240);
-    readonly Label lblBanDoc = Theme.Nhan(""), lblDieuKien = Theme.Nhan(""), lblTong = Theme.Nhan("", 11, FontStyle.Bold);
-    readonly DataGridView dgv = Theme.Bang();
+    readonly Label lblBanDoc = Theme.Nhan(""), lblDieuKien = Theme.Nhan(""), lblChiTiet = Theme.Nhan("", 10, FontStyle.Regular, Theme.Loi.Chu), lblTong = Theme.Nhan("", 11, FontStyle.Bold);
+    readonly DataGridView dgv = Theme.Bang("Quét số thẻ bạn đọc, rồi quét mã ĐKCB để thêm cuốn vào phiếu.");
     readonly Button btnBo = Theme.Nut("Bỏ cuốn đã chọn", false), btnLuu = Theme.Nut("Lưu phiếu mượn");
     DataRow? banDoc;      // khác null khi bạn đọc được phép mượn
     int dangMuon;
@@ -26,7 +26,7 @@ public class UcChoMuon : ManHinh
         lblDieuKien.Visible = false;
 
         var trai = Theme.The(Theme.Doc(Theme.Buoc("① Bạn đọc"), Theme.Nhan("Số thẻ", 10, FontStyle.Regular, Theme.ChuPhu),
-                                       txtSoThe, lblBanDoc, lblDieuKien, new Panel()));
+                                       txtSoThe, lblBanDoc, lblDieuKien, lblChiTiet, new Panel()));
         var phai = Theme.The(Theme.Doc(Theme.Buoc("② Sách mượn"), Theme.Ngang(Theme.Nhan("Mã ĐKCB"), txtMaDKCB, btnBo), dgv));
         Than.Controls.Add(Theme.HaiCot(trai, phai, Theme.ThanhDuoi(Theme.Buoc("③ Xác nhận"), lblTong, btnLuu), 34));
         ODauTien = txtSoThe;
@@ -58,6 +58,7 @@ public class UcChoMuon : ManHinh
         banDoc = null;
         dangMuon = 0;
         lblBanDoc.Text = "";
+        lblChiTiet.Text = "";
         lblDieuKien.Visible = false;
         CapNhat();
 
@@ -80,9 +81,25 @@ public class UcChoMuon : ManHinh
             Theme.TrangThai(lblDieuKien, Theme.HopLe, "Hợp lệ – được mượn");
             banDoc = bd;
         }
-        else Theme.TrangThai(lblDieuKien, Theme.Loi, "Bị chặn:\n• " + string.Join("\n• ", loi));
+        else
+        {
+            Theme.TrangThai(lblDieuKien, Theme.Loi, "Bị chặn:\n• " + string.Join("\n• ", loi));
+            lblChiTiet.Text = ChiTietChan(dm, no, ngay);
+        }
         CapNhat();
         if (banDoc != null) txtMaDKCB.Focus();
+    }
+
+    // Cuốn quá hạn và khoản nợ cụ thể, để nhân viên biết bạn đọc cần trả/nộp gì
+    static string ChiTietChan(DataTable dm, DataTable no, DateTime ngay)
+    {
+        var dong = new List<string>();
+        foreach (var r in dm.AsEnumerable().Where(r => (DateTime)r["HanTra"] < ngay))
+            dong.Add($"Quá hạn {(ngay - (DateTime)r["HanTra"]).Days} ngày: {r["MaDKCB"]} – {r["TieuDe"]}");
+        foreach (DataRow r in no.Rows)
+            dong.Add($"{Theme.TenKhoan(r)}: {r["MaDKCB"]}" +
+                     ((string)r["LoaiKhoan"] == "CHO_SACH" ? " – chờ mang sách" : $" – {Theme.Tien(Convert.ToInt64(r["SoTien"]))}"));
+        return string.Join("\n", dong);
     }
 
     void ThemCuon(string nhap)
@@ -147,5 +164,13 @@ public class UcChoMuon : ManHinh
             // Nạp lại để màn hình khớp CSDL: cuốn quầy khác vừa mượn sẽ hiện "không trên giá"
             Thu(() => { NapBanDoc(); foreach (var m in dsMa) ThemCuon(m); });
         }
+    }
+
+    // Quay lại trang: đọc lại bạn đọc đang mở, kiểm tra lại các cuốn đã quét (có thể đã đổi ở màn khác)
+    protected override void NapLai()
+    {
+        if (lblBanDoc.Text == "") return;
+        var dsMa = dgv.Rows.Cast<DataGridViewRow>().Select(r => (string)r.Cells["Ma"].Value!).ToList();
+        Thu(() => { NapBanDoc(); foreach (var m in dsMa) ThemCuon(m); });
     }
 }

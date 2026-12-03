@@ -26,6 +26,16 @@ public static class Theme
     public static string Ngay(DateTime d) => d.ToString("dd/MM/yyyy");
     public static string TenLoaiBanDoc(DataRow bd) => (string)bd["LoaiBanDoc"] == "CB" ? "Cán bộ" : "Học viên";
 
+    // Tên một dòng của v_KhoanNo
+    public static string TenKhoan(DataRow r) => ((string)r["LoaiKhoan"], r["LoaiSuCo"] as string) switch
+    {
+        ("PHAT", _) => "Phạt quá hạn",
+        ("DEN", "MAT") => "Đền mất sách",
+        ("DEN", _) => "Đền hỏng trang",
+        (_, "MAT") => "Đền bằng sách (mất)",
+        _ => "Đền bằng sách (hỏng bìa)"
+    };
+
     // ---------- Control ----------
 
     public static Label Nhan(string text, float co = 10, FontStyle kieu = FontStyle.Regular, Color? mau = null) => new()
@@ -45,11 +55,21 @@ public static class Theme
         l.Visible = true;
     }
 
-    public static TextBox O(int rong = 260) => new()
+    public static TextBox O(int rong = 260)
     {
-        Width = rong, AutoSize = false, Height = 44, Font = Phong(13), BorderStyle = BorderStyle.FixedSingle,
-        Margin = new Padding(0, 4, 12, 4)
-    };
+        var o = new TextBox
+        {
+            Width = rong, AutoSize = false, Height = 44, Font = Phong(13), BorderStyle = BorderStyle.FixedSingle,
+            Margin = new Padding(0, 4, 12, 4)
+        };
+        o.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode != Keys.Escape) return;
+            e.SuppressKeyPress = true;
+            o.Clear();      // Esc xóa ô để quét lại
+        };
+        return o;
+    }
 
     // Ô quét mã: Enter thì xử lý rồi chọn sẵn nội dung, lần quét sau ghi đè thay vì nối thêm
     public static void KhiQuet(TextBox o, Action xuLy)
@@ -83,7 +103,8 @@ public static class Theme
         Text = text, AutoSize = true, Font = Phong(10), MinimumSize = new Size(0, 36), Margin = new Padding(0, 2, 16, 2)
     };
 
-    public static DataGridView Bang()
+    // goiY: dòng hướng dẫn hiện giữa bảng khi bảng chưa có dòng nào
+    public static DataGridView Bang(string goiY = "")
     {
         var g = new DataGridView
         {
@@ -106,6 +127,18 @@ public static class Theme
         g.DefaultCellStyle.SelectionBackColor = ThongTin.Nen;
         g.DefaultCellStyle.SelectionForeColor = Chu;
         g.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+        if (goiY != "")
+        {
+            g.Paint += (s, e) =>
+            {
+                if (g.Rows.Count > 0) return;
+                var vung = new Rectangle(16, g.ColumnHeadersHeight, g.Width - 32, g.Height - g.ColumnHeadersHeight);
+                TextRenderer.DrawText(e.Graphics, goiY, g.Font, vung, ChuPhu,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+            };
+            g.RowsAdded += (s, e) => g.Invalidate();
+            g.RowsRemoved += (s, e) => g.Invalidate();
+        }
         return g;
     }
 

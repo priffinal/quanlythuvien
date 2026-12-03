@@ -16,7 +16,7 @@ public class UcBaoMat : ManHinh
     readonly Label lblBanDoc = Theme.Nhan(""), lblSach = Theme.Nhan(""), lblPhat = Theme.Nhan(""), lblTong = Theme.Nhan("", 12, FontStyle.Bold),
                    lblKyLuat = Theme.Nhan("Nội dung kỷ luật (bắt buộc với sách mật)", 10, FontStyle.Bold, Theme.Loi.Chu);
     readonly RadioButton rbGiaBia = Theme.Chon(""), rbSachMoi = Theme.Chon(""), rbTheoTrang = Theme.Chon("");
-    readonly DataGridView dgv = Theme.Bang();
+    readonly DataGridView dgv = Theme.Bang("Quét số thẻ bạn đọc để xem các cuốn đang mượn.");
     readonly Button btnLap = Theme.Nut("Lập biên bản mất sách");
     readonly Control pnlChiTiet;
 
@@ -149,5 +149,15 @@ public class UcBaoMat : ManHinh
         ThanhCong($"Đã lập biên bản mất {ma}." + (ht == "SACH_THAY_THE"
             ? " Bạn đọc mang cuốn mới tới mục Nhận sách đền."
             : $" Bạn đọc nộp {Theme.Tien(phat + den)} ở mục Thu tiền."));
+    }
+
+    // Quay lại trang: đọc lại sách đang mượn, chọn lại cuốn đang chọn trước đó
+    protected override void NapLai()
+    {
+        if (lblBanDoc.Text == "") return;
+        var ma = Luot?["MaDKCB"] as string;
+        Thu(Nap);
+        var dong = dgv.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => (string)r.Cells["Ma"].Value! == ma);
+        if (dong != null) dgv.CurrentCell = dong.Cells[0];
     }
 }

@@ -10,7 +10,7 @@ public class UcGiaHan : ManHinh
 {
     readonly TextBox txtSoThe = Theme.O(240);
     readonly Label lblBanDoc = Theme.Nhan(""), lblThe = Theme.Nhan("");
-    readonly DataGridView dgv = Theme.Bang();
+    readonly DataGridView dgv = Theme.Bang("Quét số thẻ bạn đọc để xem các cuốn đang mượn.");
     DataRow? banDoc;
 
     public UcGiaHan() : base("Gia hạn", "Quét số thẻ bạn đọc, bấm Gia hạn ở cuốn cần gia hạn.")
@@ -23,7 +23,8 @@ public class UcGiaHan : ManHinh
         Theme.Cot(dgv, "GhiChu", "Ghi chú", 150);
         dgv.Columns.Add(new DataGridViewButtonColumn
         {
-            Name = "Nut", HeaderText = "", FlatStyle = FlatStyle.Flat, AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 110
+            Name = "Nut", HeaderText = "", FlatStyle = FlatStyle.Flat, AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+            Width = TextRenderer.MeasureText("Gia hạn", dgv.Font).Width + 48   // giãn theo DPI
         });
         lblThe.Visible = false;
 
@@ -95,5 +96,11 @@ public class UcGiaHan : ManHinh
         }
         Thu(Nap);
         ThanhCong($"Đã gia hạn {ma} đến {Theme.Ngay(hanMoi)}.");
+    }
+
+    // Quay lại trang: đọc lại sách đang mượn của bạn đọc đang mở
+    protected override void NapLai()
+    {
+        if (banDoc != null) Thu(Nap);
     }
 }

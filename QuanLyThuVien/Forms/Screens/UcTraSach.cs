@@ -14,7 +14,7 @@ public class UcTraSach : ManHinh
     readonly RadioButton rbBinhThuong = Theme.Chon("Bình thường"), rbHongTrang = Theme.Chon("Hỏng trang"), rbHongBia = Theme.Chon("Hỏng bìa");
     readonly NumericUpDown nudSoTrang = new() { Width = 100, Font = Theme.Phong(13), Minimum = 1 };
     readonly Button btnXacNhan = Theme.Nut("Xác nhận trả"), btnSangThuTien = Theme.Nut("Sang Thu tiền →", false);
-    readonly DataGridView dgv = Theme.Bang();
+    readonly DataGridView dgv = Theme.Bang("Chưa nhận cuốn nào trong phiên này.");
     readonly Control pnlLuot;
     DataRow? luot;
     string? soTheVuaTra;
@@ -132,5 +132,11 @@ public class UcTraSach : ManHinh
         ThanhCong(tt == "HONG_BIA"
             ? $"Đã nhận {ma} và lập biên bản đền sách. Bạn đọc mang cuốn mới tới mục Nhận sách đền."
             : $"Đã nhận {ma}." + (phat + den > 0 ? $" Bạn đọc phải nộp {Theme.Tien(phat + den)}." : ""));
+    }
+
+    // Quay lại trang: đọc lại lượt mượn của cuốn đang hiện; bảng "đã nhận trong phiên" giữ nguyên
+    protected override void NapLai()
+    {
+        if (luot != null) Thu(Quet);
     }
 }
